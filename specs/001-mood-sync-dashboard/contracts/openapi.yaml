@@ -1,0 +1,278 @@
+openapi: 3.0.3
+info:
+  title: MoodSync API
+  description: API for Team Daily Goal Tracker with Mood Sync
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000/api
+    description: Local development server
+
+paths:
+  /team-members:
+    get:
+      summary: Get all team members with their goals
+      operationId: getTeamMembers
+      tags:
+        - TeamMembers
+      responses:
+        '200':
+          description: List of team members with goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeamMemberWithGoals'
+
+  /team-members/{id}:
+    get:
+      summary: Get a single team member with their goals
+      operationId: getTeamMember
+      tags:
+        - TeamMembers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Team member with goals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMemberWithGoals'
+        '404':
+          description: Team member not found
+
+  /goals:
+    post:
+      summary: Add a new goal for a team member
+      operationId: createGoal
+      tags:
+        - Goals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGoalRequest'
+      responses:
+        '201':
+          description: Goal created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '400':
+          description: Invalid request (empty description or invalid team member)
+        '404':
+          description: Team member not found
+
+  /goals/{id}/complete:
+    put:
+      summary: Mark a goal as complete
+      operationId: completeGoal
+      tags:
+        - Goals
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Goal marked as complete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '404':
+          description: Goal not found
+
+  /moods:
+    put:
+      summary: Update a team member's mood
+      operationId: updateMood
+      tags:
+        - Moods
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMoodRequest'
+      responses:
+        '200':
+          description: Mood updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMember'
+        '400':
+          description: Invalid mood value
+        '404':
+          description: Team member not found
+
+  /stats:
+    get:
+      summary: Get team statistics (completion % and mood distribution)
+      operationId: getStats
+      tags:
+        - Stats
+      responses:
+        '200':
+          description: Team statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamStats'
+
+components:
+  schemas:
+    Mood:
+      type: string
+      enum:
+        - Happy
+        - Content
+        - Neutral
+        - Sad
+        - Stressed
+      description: Team member emotional state
+
+    TeamMember:
+      type: object
+      required:
+        - id
+        - name
+        - currentMood
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          maxLength: 100
+          example: "Alice Chen"
+        currentMood:
+          $ref: '#/components/schemas/Mood'
+
+    Goal:
+      type: object
+      required:
+        - id
+        - teamMemberId
+        - description
+        - isCompleted
+      properties:
+        id:
+          type: integer
+          example: 1
+        teamMemberId:
+          type: integer
+          example: 1
+        description:
+          type: string
+          maxLength: 200
+          example: "Complete code review"
+        isCompleted:
+          type: boolean
+          example: false
+
+    TeamMemberWithGoals:
+      type: object
+      required:
+        - id
+        - name
+        - currentMood
+        - goals
+        - goalCount
+        - completedGoalCount
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Alice Chen"
+        currentMood:
+          $ref: '#/components/schemas/Mood'
+        goals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Goal'
+        goalCount:
+          type: integer
+          example: 3
+        completedGoalCount:
+          type: integer
+          example: 2
+
+    TeamStats:
+      type: object
+      required:
+        - totalGoals
+        - totalCompleted
+        - completionPercentage
+        - moodDistribution
+      properties:
+        totalGoals:
+          type: integer
+          example: 15
+        totalCompleted:
+          type: integer
+          example: 8
+        completionPercentage:
+          type: integer
+          minimum: 0
+          maximum: 100
+          example: 53
+        moodDistribution:
+          type: object
+          additionalProperties:
+            type: integer
+          example:
+            Happy: 2
+            Content: 1
+            Neutral: 1
+            Sad: 0
+            Stressed: 1
+
+    CreateGoalRequest:
+      type: object
+      required:
+        - teamMemberId
+        - description
+      properties:
+        teamMemberId:
+          type: integer
+          example: 1
+        description:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: "Complete code review"
+
+    UpdateMoodRequest:
+      type: object
+      required:
+        - teamMemberId
+        - mood
+      properties:
+        teamMemberId:
+          type: integer
+          example: 1
+        mood:
+          $ref: '#/components/schemas/Mood'
+
+tags:
+  - name: TeamMembers
+    description: Team member operations
+  - name: Goals
+    description: Goal management operations
+  - name: Moods
+    description: Mood update operations
+  - name: Stats
+    description: Team statistics

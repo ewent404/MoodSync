@@ -1,50 +1,128 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+==================
+Version change: 0.0.0 → 1.0.0 (Initial creation)
+Modified principles: N/A (new constitution)
+Added sections:
+  - Core Principles (5 principles for full-stack MVP development)
+  - Technical Stack section
+  - Development Workflow section
+  - Governance section
+Removed sections: N/A
+Templates validated:
+  ✅ plan-template.md - Constitution Check section compatible
+  ✅ spec-template.md - User stories/requirements align with simplicity principle
+  ✅ tasks-template.md - Phase structure compatible with workflow
+Follow-up TODOs: None
+-->
+
+# MoodSync Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. MVP-First Development
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Every feature MUST deliver working end-to-end functionality before refinement.
+- Implement the simplest solution that satisfies requirements
+- Avoid premature optimization or over-engineering
+- Each user story MUST be independently testable and deployable
+- Scope strictly limited to requirements.md - no feature creep
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Rationale**: 45-minute constraint demands ruthless prioritization of working software over perfect software.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Full-Stack Vertical Slices
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+Features MUST be implemented as complete vertical slices (database → API → UI).
+- Each slice delivers user-visible value
+- Backend and frontend work MUST progress together, not sequentially
+- API contracts defined before implementation
+- No orphaned backend endpoints or disconnected UI components
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Rationale**: Vertical slices ensure continuous integration and early detection of integration issues.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Explicit Technology Constraints
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Technology choices are fixed per requirements.md and MUST NOT be substituted.
+- Frontend: Vue 3 + TypeScript + Composition API + DaisyUI (Tailwind)
+- Backend: .NET 8 Web API + Dapper ORM
+- Database: SQLite (preferred) or SQL Server via Docker
+- No additional frameworks, ORMs, or libraries without explicit justification
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Rationale**: Constraint adherence prevents scope creep and ensures consistent architecture.
+
+### IV. Out-of-Scope Enforcement
+
+Features explicitly marked out-of-scope in requirements.md MUST NOT be implemented.
+- No authentication/login systems
+- No multi-day history or analytics
+- No notifications or admin controls
+- No mobile responsiveness or dark mode
+- Violations require immediate removal
+
+**Rationale**: Time constraint makes scope discipline non-negotiable.
+
+### V. Simplicity Over Abstraction
+
+Prefer direct, readable code over clever abstractions.
+- Avoid repository patterns unless complexity demands it
+- Inline simple logic rather than creating utility functions
+- Minimal folder nesting - flat structures preferred
+- Comments only where logic is non-obvious
+
+**Rationale**: Maintainability in a time-constrained project requires low cognitive overhead.
+
+## Technical Stack
+
+| Layer | Technology | Notes |
+|-------|------------|-------|
+| Frontend Framework | Vue 3 | Composition API with `<script setup>` |
+| Frontend Language | TypeScript | Strict mode enabled |
+| UI Components | DaisyUI | Tailwind-based component library |
+| Backend Framework | .NET 8 | Minimal API or Controllers |
+| Data Access | Dapper | Direct SQL, no Entity Framework |
+| Database | SQLite | Zero-config local file storage |
+| API Style | REST | JSON payloads |
+
+## Development Workflow
+
+### Implementation Order
+
+1. **Database schema** - Define SQLite tables first
+2. **API contracts** - Document endpoints before coding
+3. **Backend implementation** - Dapper queries and API endpoints
+4. **Frontend implementation** - Vue components consuming API
+5. **Integration verification** - Test complete vertical slices
+
+### Quality Gates
+
+- Each API endpoint MUST have a corresponding frontend consumer
+- Each database table MUST be used by at least one API endpoint
+- Frontend MUST handle API error states gracefully
+- All TypeScript code MUST pass strict mode compilation
+
+### File Organization
+
+```
+backend/
+├── Controllers/ or Endpoints/
+├── Models/
+├── Data/
+└── Program.cs
+
+frontend/
+├── src/
+│   ├── components/
+│   ├── composables/
+│   ├── types/
+│   └── App.vue
+└── package.json
+```
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- This constitution supersedes conflicting guidance in other documents
+- Amendments require updating this file and incrementing the version
+- All implementation decisions MUST reference applicable principles
+- Scope additions require explicit user approval and constitution amendment
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-12-02 | **Last Amended**: 2025-12-02
